@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobilidade Urbana & Acessibilidade</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0B1623;
+    --surface: #111E2E;
+    --border: #1E3048;
+    --blue: #2563EB;
+    --cyan: #06B6D4;
+    --amber: #F59E0B;
+    --green: #10B981;
+    --red: #EF4444;
+    --text: #F0F6FF;
+    --muted: #6B8CAE;
+    --accent: #3B82F6;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  h1 span {
+    color: var(--cyan);
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 36px;
+    max-width: 560px;
+  }
+
+  /* KPI row */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+
+  .kpi-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Chart card */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px 28px 20px;
+    margin-bottom: 20px;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .chart-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .chart-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Main histogram */
+  .histogram {
+    position: relative;
+    height: 280px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding-bottom: 44px;
+    padding-left: 44px;
+    padding-right: 4px;
+  }
+
+  .y-axis {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 44px;
+    width: 40px;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+  }
+
+  .y-tick {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: right;
+    padding-right: 6px;
+  }
+
+  .grid-lines {
+    position: absolute;
+    left: 44px;
+    right: 4px;
+    top: 0;
+    bottom: 44px;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .grid-line {
+    border-top: 1px dashed var(--border);
+    width: 100%;
+  }
+
+  /* Benchmark line */
+  .benchmark-line {
+    position: absolute;
+    left: 44px;
+    right: 4px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .benchmark-label {
+    position: absolute;
+    right: 6px;
+    background: var(--amber);
+    color: #000;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    z-index: 11;
+  }
+
+  .bar-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    position: relative;
+    height: calc(100% - 44px);
+    justify-content: flex-end;
+  }
+
+  .bar-wrap {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 100%;
+    position: relative;
+  }
+
+  .bar {
+    width: 76%;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    cursor: pointer;
+    transition: filter 0.2s, transform 0.2s;
+    min-height: 4px;
+  }
+
+  .bar:hover {
+    filter: brightness(1.25);
+    transform: scaleY(1.02);
+    transform-origin: bottom;
+  }
+
+  .bar-value {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .bar-label {
+    position: absolute;
+    bottom: -42px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    white-space: nowrap;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .bar-icon {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .bar-text {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Accessibility score chart */
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .score-title {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  .score-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+
+  .score-name {
+    font-size: 11px;
+    color: var(--text);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .score-track {
+    flex: 1;
+    height: 7px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 1s ease;
+  }
+
+  .score-pct {
+    font-size: 10px;
+    color: var(--muted);
+    width: 28px;
+    text-align: right;
+  }
+
+  .footer-note {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <p class="eyebrow">Dados Urbanos · Brasil 2024</p>
+  <h1>Mobilidade Urbana &<br><span>Acessibilidade</span></h1>
+  <p class="subtitle">Distribuição do uso dos modais de transporte e índices de acessibilidade nas principais capitais brasileiras.</p>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-value" style="color:#06B6D4">47%</div>
+      <div class="kpi-label">Uso de transporte público nas capitais</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-value" style="color:#F59E0B">62</div>
+      <div class="kpi-label">Índice médio de acessibilidade (0–100)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-value" style="color:#10B981">+18%</div>
+      <div class="kpi-label">Crescimento de ciclovias em 5 anos</div>
+    </div>
+  </div>
+
+  <!-- Main Histogram -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <div>
+        <div class="chart-title">Distribuição de viagens por modal de transporte</div>
+        <div class="chart-desc">Percentual médio de viagens diárias por tipo de transporte — capitais brasileiras</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#2563EB"></div>
+          Motorizado
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#06B6D4"></div>
+          Sustentável
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#F59E0B;width:14px;height:2px;border-radius:0"></div>
+          Meta ODS 11
+        </div>
+      </div>
+    </div>
+
+    <div class="histogram" id="mainChart">
+      <!-- Y-axis -->
+      <div class="y-axis">
+        <div class="y-tick">0%</div>
+        <div class="y-tick">10%</div>
+        <div class="y-tick">20%</div>
+        <div class="y-tick">30%</div>
+        <div class="y-tick">40%</div>
+        <div class="y-tick">50%</div>
+      </div>
+
+      <!-- Grid lines -->
+      <div class="grid-lines">
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+        <div class="grid-line"></div>
+      </div>
+
+      <!-- Benchmark line @ 30% -->
+      <div class="benchmark-line" id="benchmarkLine">
+        <div class="benchmark-label" id="benchmarkLabel">Meta 30%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessibility scores -->
+  <div class="score-grid">
+    <div class="score-card">
+      <div class="score-title">Acessibilidade no transporte público por cidade</div>
+      <div class="score-bar-row">
+        <span class="score-name">São Paulo</span>
+        <div class="score-track"><div class="score-fill" style="width:78%;background:linear-gradient(90deg,#2563EB,#06B6D4)"></div></div>
+        <span class="score-pct">78</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Curitiba</span>
+        <div class="score-track"><div class="score-fill" style="width:85%;background:linear-gradient(90deg,#2563EB,#06B6D4)"></div></div>
+        <span class="score-pct">85</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Rio de Janeiro</span>
+        <div class="score-track"><div class="score-fill" style="width:61%;background:linear-gradient(90deg,#2563EB,#06B6D4)"></div></div>
+        <span class="score-pct">61</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Fortaleza</span>
+        <div class="score-track"><div class="score-fill" style="width:49%;background:linear-gradient(90deg,#F59E0B,#EF4444)"></div></div>
+        <span class="score-pct">49</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Salvador</span>
+        <div class="score-track"><div class="score-fill" style="width:43%;background:linear-gradient(90deg,#F59E0B,#EF4444)"></div></div>
+        <span class="score-pct">43</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Manaus</span>
+        <div class="score-track"><div class="score-fill" style="width:35%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div>
+        <span class="score-pct">35</span>
+      </div>
+    </div>
+
+    <div class="score-card">
+      <div class="score-title">Infraestrutura de acessibilidade por recurso</div>
+      <div class="score-bar-row">
+        <span class="score-name">Rampa/calçada</span>
+        <div class="score-track"><div class="score-fill" style="width:54%;background:linear-gradient(90deg,#10B981,#06B6D4)"></div></div>
+        <span class="score-pct">54%</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Elevadores</span>
+        <div class="score-track"><div class="score-fill" style="width:38%;background:linear-gradient(90deg,#F59E0B,#EF4444)"></div></div>
+        <span class="score-pct">38%</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Piso tátil</span>
+        <div class="score-track"><div class="score-fill" style="width:46%;background:linear-gradient(90deg,#F59E0B,#EF4444)"></div></div>
+        <span class="score-pct">46%</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Áudio-visual</span>
+        <div class="score-track"><div class="score-fill" style="width:29%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div>
+        <span class="score-pct">29%</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">Bicicleta adapt.</span>
+        <div class="score-track"><div class="score-fill" style="width:17%;background:linear-gradient(90deg,#EF4444,#DC2626)"></div></div>
+        <span class="score-pct">17%</span>
+      </div>
+      <div class="score-bar-row">
+        <span class="score-name">App acessível</span>
+        <div class="score-track"><div class="score-fill" style="width:63%;background:linear-gradient(90deg,#10B981,#06B6D4)"></div></div>
+        <span class="score-pct">63%</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="footer-note">Fontes de referência: IPEA, ANTP, Mobilize Brasil · Dados estimados para fins ilustrativos · ODS 11 — Cidades e Comunidades Sustentáveis</p>
+</div>
+
+<script>
+  const bars = [
+    { label: "🚗", name: "Carro\nparticular", pct: 42, color: "#2563EB", type: "motorizado" },
+    { label: "🚌", name: "Ônibus\npúblico",   pct: 30, color: "#06B6D4", type: "sustentável" },
+    { label: "🚶", name: "A pé",              pct: 21, color: "#10B981", type: "sustentável" },
+    { label: "🏍️", name: "Moto",             pct: 13, color: "#3B82F6", type: "motorizado" },
+    { label: "🚇", name: "Metrô/\nTrem",      pct: 10, color: "#06B6D4", type: "sustentável" },
+    { label: "🚲", name: "Bicicleta",         pct: 7,  color: "#10B981", type: "sustentável" },
+    { label: "🚖", name: "Táxi/\nApp",        pct: 5,  color: "#8B5CF6", type: "motorizado" },
+    { label: "♿", name: "Adapt.\nespecial",  pct: 3,  color: "#F59E0B", type: "sustentável" },
+  ];
+
+  const maxPct = 50;
+  const chart = document.getElementById('mainChart');
+  const chartHeight = 236; // 280 - 44
+
+  // Build bars
+  bars.forEach(b => {
+    const group = document.createElement('div');
+    group.className = 'bar-group';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'bar-wrap';
+
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const heightPct = (b.pct / maxPct) * 100;
+    bar.style.height = `${heightPct}%`;
+    bar.style.background = `linear-gradient(180deg, ${b.color}dd 0%, ${b.color}88 100%)`;
+    bar.style.boxShadow = `0 0 12px ${b.color}44`;
+
+    const val = document.createElement('div');
+    val.className = 'bar-value';
+    val.textContent = b.pct + '%';
+    bar.appendChild(val);
+
+    const labelDiv = document.createElement('div');
+    labelDiv.className = 'bar-label';
+    labelDiv.innerHTML = `<span class="bar-icon">${b.label}</span><span class="bar-text">${b.name.replace('\n','<br>')}</span>`;
+
+    wrap.appendChild(bar);
+    group.appendChild(wrap);
+    group.appendChild(labelDiv);
+    chart.appendChild(group);
+  });
+
+  // Position benchmark line at 30% (= 30/50 of chart height from bottom)
+  const benchmarkPct = 30 / maxPct; // 0.6 from bottom
+  const benchmarkLine = document.getElementById('benchmarkLine');
+  const benchmarkLabel = document.getElementById('benchmarkLabel');
+  const bottomOffset = 44;
+  const topPos = chartHeight * (1 - benchmarkPct);
+  benchmarkLine.style.bottom = `${bottomOffset + chartHeight * benchmarkPct}px`;
+  benchmarkLabel.style.transform = 'translateY(50%)';
+</script>
+</body>
+</html>
